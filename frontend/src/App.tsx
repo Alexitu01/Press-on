@@ -28,7 +28,11 @@ function App() {
           path="/"
           element={
             <div className="carousel_container">
-              {products.length > 0 ? (<ProductCarousel products={products} />) : (<p> Loading products </p>)}
+              {products.length > 0 ? (
+                <ProductCarousel products={products} /> //If products are available make carousel
+              ) : (
+                <p> Loading products </p> //If products are not available -> 'Loading products'
+              )}
             </div>
           }
         />

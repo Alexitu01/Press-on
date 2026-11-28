@@ -61,4 +61,8 @@ app.MapGet("/api/products", async (ProductRepository pr) =>
     return await pr.GetAllProducts();
 });
 
+app.MapGet("/api/productId/{id}", async (ProductRepository pr, int id) =>
+{
+    return pr.GetProductFromId(id);
+});
 app.Run();
