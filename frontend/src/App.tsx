@@ -1,28 +1,46 @@
-import { useState } from 'react'
-import './App.css'
-
-type NailSet = {
-  name: string
-  price: number
-}
+import "./App.css";
+import { useEffect, useState } from "react";
+import ProductCarousel from "./ProductCarousel.tsx";
+import ProductPage from "./ProductPage.tsx";
+import Header from "./header.tsx";
+import type { NailSet } from "../src/models/Nailset.ts";
+import { Routes, Route } from "react-router";
 
 function App() {
-  const product: NailSet = { name: 'Pink nails', price: 25 }
-  const [cartCount, setCartCount] = useState(0)
+  const [products, setProducts] = useState<NailSet[]>([]); //useState is a NailSet array that starts empty
+  useEffect(() => {
+    fetch("http://localhost:5051/api/products") //Fetch the api for the products
+      .then((response) => {
+        //check response
+        if (!response.ok)
+          throw new Error("Failed to receive products from API"); //Throw error
+        return response.json();
+      })
+      .then((data) => setProducts(data)); //If response.ok -> take out data, and use setProducts, to update "products"
+  }, []);
 
+  console.log(products.length);
   return (
     <>
-      <h1>{product.name}</h1>
-      <p>€{product.price}</p>
-      <button onClick={() => setCartCount(cartCount + 1)}>
-        Add to cart
-      </button>
-      <button onClick={() => setCartCount(cartCount <= 0 ? 0: cartCount-1)}>
-        Remove from cart
-      </button>
-      <p>Items in cart: {cartCount}</p>
+      <Header />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <div className="carousel_container">
+              {products.length > 0 ? (
+                <ProductCarousel products={products} /> //If products are available make carousel
+              ) : (
+                <p> Loading products </p> //If products are not available -> 'Loading products'
+              )}
+            </div>
+          }
+        />
+
+        <Route path="/products/:id" element={<ProductPage />} />
+      </Routes>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
